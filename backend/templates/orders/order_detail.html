@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Заказ #{{ order.pk }} — Delivery Store{% endblock %}
+{% block content %}
+{% url 'order_list' as orders_url %}
+{% with badge=order.status|status_badge %}
+<div class="mx-auto max-w-3xl">
+  <a href="{{ orders_url }}" class="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-gray-500 hover:text-primary-700 dark:text-gray-400 dark:hover:text-primary-300">
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+    Все заказы
+  </a>
+
+  <div class="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-extrabold">Заказ #{{ order.pk }}</h1>
+      <span class="rounded-full px-3 py-1.5 text-sm font-bold {{ badge.classes }}">{{ order.get_status_display }}</span>
+    </div>
+    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ order.created_at|date:"j E Y, H:i" }}</p>
+
+    {% if order.status == 'new' %}
+    <form method="post" action="{% url 'order_cancel' order.pk %}" class="mt-4"
+          onsubmit="return confirm('Отменить заказ #{{ order.pk }}?')">
+      {% csrf_token %}
+      <button type="submit" class="rounded-xl border border-danger-300 px-4 py-2 text-sm font-bold text-danger-600 transition hover:bg-red-50 dark:border-danger-500/40 dark:text-danger-400 dark:hover:bg-red-950">
+        Отменить заказ
+      </button>
+    </form>
+    {% endif %}
+
+    <div class="mt-6 grid gap-6 sm:grid-cols-2">
+      <div>
+        <h2 class="mb-2 text-sm font-extrabold uppercase tracking-wide text-gray-400">Получатель</h2>
+        <p class="text-sm font-semibold">{{ order.full_name|default:'—' }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ order.email|default:'—' }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ order.phone }}</p>
+      </div>
+      <div>
+        <h2 class="mb-2 text-sm font-extrabold uppercase tracking-wide text-gray-400">Доставка</h2>
+        <p class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-primary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>{% if order.city %}{{ order.city }}, {% endif %}{% if order.postal_code %}{{ order.postal_code }}, {% endif %}{{ order.address }}</span>
+        </p>
+        <p class="mt-1 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+          <svg class="h-4 w-4 shrink-0 text-primary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>
+          {{ order.comment|default:'Без комментария' }}
+        </p>
+      </div>
+    </div>
+
+    <h2 class="mb-2 mt-6 text-sm font-extrabold uppercase tracking-wide text-gray-400">Состав заказа</h2>
+    <div class="divide-y divide-gray-100 dark:divide-gray-800">
+      {% for item in order.items.all %}
+      <div class="flex items-center justify-between gap-3 py-2.5 text-sm">
+        <span class="min-w-0 flex-1 truncate">{{ item.product.name }} <span class="text-gray-400">× {{ item.quantity }}</span></span>
+        <span class="shrink-0 font-semibold">{{ item.price|multiply:item.quantity|price }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-4 space-y-1 border-t border-gray-200 pt-4 text-sm dark:border-gray-800">
+      <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-400">Товары</span><span>{{ order.total|sub:order.delivery_cost|price }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-400">Доставка</span>
+        <span>{% if order.delivery_cost == 0 %}Бесплатно{% else %}{{ order.delivery_cost|price }}{% endif %}</span></div>
+      </div>
+      <div class="flex justify-between pt-2 text-lg font-extrabold"><span>Итого</span><span class="text-primary-700 dark:text-primary-300">{{ order.total|price }}</span></div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

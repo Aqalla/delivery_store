@@ -1,0 +1,23 @@
+{# Пустое состояние: иконка + текст + кнопка. Параметры: title, text, url, btn #}
+<div class="flex flex-col items-center rounded-2xl border border-dashed border-gray-300 bg-white/60 px-6 py-14 text-center dark:border-gray-700 dark:bg-gray-900/60">
+  <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-400 dark:bg-primary-950 dark:text-primary-600">
+    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {% if icon == 'box' %}
+        <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>
+      {% elif icon == 'search' %}
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+      {% elif icon == 'receipt' %}
+        <path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.2L10 21l-2.5-1.5L5 21V3Z"/><path d="M9 8h6M9 12h6"/>
+      {% else %}
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.5"/>
+      {% endif %}
+    </svg>
+  </div>
+  <h3 class="text-lg font-bold">{{ title }}</h3>
+  {% if text %}<p class="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">{{ text }}</p>{% endif %}
+  {% if url %}
+    <a href="{{ url }}" class="mt-5 inline-flex items-center justify-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-700">
+      {{ btn|default:'В каталог' }}
+    </a>
+  {% endif %}
+</div>

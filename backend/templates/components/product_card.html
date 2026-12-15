@@ -1,0 +1,31 @@
+{% load shop_tags %}
+<article class="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900">
+  <a href="{% url 'product_detail' product.pk %}" class="block">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy"
+           class="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+    {% else %}
+      <div class="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-primary-50 to-primary-100 dark:from-gray-800 dark:to-gray-900">
+        <svg class="h-16 w-16 text-primary-300 dark:text-primary-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10"/><path d="M3 4h18l-1.5 6h-15L3 4Z"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/>
+        </svg>
+      </div>
+    {% endif %}
+  </a>
+  <div class="flex flex-1 flex-col gap-1 p-3">
+    {% if product.category %}
+      <a href="{% url 'catalog' %}?category={{ product.category_id }}"
+         class="text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400">{{ product.category.name }}</a>
+    {% endif %}
+    <a href="{% url 'product_detail' product.pk %}" class="line-clamp-2 text-sm font-semibold leading-snug hover:text-primary-700 dark:hover:text-primary-300">
+      {{ product.name }}
+    </a>
+    {% if not product.in_stock %}
+      <span class="w-fit rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-400">Нет в наличии</span>
+    {% endif %}
+    <div class="mt-auto flex items-center justify-between gap-2 pt-2">
+      <span class="text-base font-extrabold text-primary-700 dark:text-primary-300">{{ product.price|price }}</span>
+      {% include 'components/add_to_cart.html' with product=product %}
+    </div>
+  </div>
+</article>

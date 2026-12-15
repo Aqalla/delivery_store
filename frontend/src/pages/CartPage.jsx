@@ -14,6 +14,7 @@ import { useCart } from '../contexts/CartContext'
 import { imageUrl } from '../services/api'
 
 const FREE_DELIVERY_FROM = 1500
+const DELIVERY_COST = 200
 
 export default function CartPage() {
   const { items, setQuantity, remove, total } = useCart()
@@ -26,7 +27,7 @@ export default function CartPage() {
         <Typography color="text.secondary" sx={{ mb: 3 }}>
           Добавьте товары из каталога — мы привезём их за 60 минут.
         </Typography>
-        <Button component={Link} to="/" variant="contained" size="large">
+        <Button component={Link} to="/catalog" variant="contained" size="large">
           Перейти в каталог
         </Button>
       </Box>
@@ -91,18 +92,28 @@ export default function CartPage() {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
               <Typography color="text.secondary">Доставка</Typography>
               <Typography color={deliveryFree ? 'success.main' : 'text.secondary'}>
-                {deliveryFree ? 'Бесплатно' : 'от 1500 ₽'}
+                {deliveryFree ? 'Бесплатно' : `${DELIVERY_COST} ₽`}
               </Typography>
             </Box>
             {!deliveryFree && (
-              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                Добавьте ещё {(FREE_DELIVERY_FROM - total).toFixed(2)} ₽ для бесплатной доставки
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                Добавьте ещё {(FREE_DELIVERY_FROM - total).toFixed(2)} ₽ — и доставка будет бесплатной
               </Typography>
             )}
             <Divider sx={{ my: 1.5 }} />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+              <Typography color="text.secondary">Товары</Typography>
+              <Typography>{total.toFixed(2)} ₽</Typography>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+              <Typography color="text.secondary">Доставка</Typography>
+              <Typography>{deliveryFree ? 'Бесплатно' : `${DELIVERY_COST} ₽`}</Typography>
+            </Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
               <Typography variant="h6">Итого</Typography>
-              <Typography variant="h6" color="primary">{total.toFixed(2)} ₽</Typography>
+              <Typography variant="h6" color="primary">
+                {(total + (deliveryFree ? 0 : DELIVERY_COST)).toFixed(2)} ₽
+              </Typography>
             </Box>
             <Button component={Link} to="/checkout" variant="contained" size="large" fullWidth>
               Оформить заказ

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Мои заказы — Delivery Store{% endblock %}
+{% block content %}
+{% url 'catalog' as catalog_url %}
+<h1 class="mb-5 text-2xl font-extrabold">Мои заказы</h1>
+
+{% if orders %}
+  <div class="flex flex-col gap-4">
+    {% for order in orders %}
+    {% with badge=order.status|status_badge %}
+    <a href="{% url 'order_detail' order.pk %}"
+       class="block rounded-2xl border border-gray-200 border-l-4 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
+       style="border-left-color: {% if order.status == 'new' %}#3e8ede{% elif order.status == 'processing' or order.status == 'shipped' %}#e8a13d{% elif order.status == 'delivered' %}#2e9e5b{% else %}#d64545{% endif %}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <h2 class="text-base font-extrabold">Заказ #{{ order.pk }}</h2>
+          <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ badge.classes }}">{{ order.get_status_display }}</span>
+        </div>
+        <span class="text-sm text-gray-500 dark:text-gray-400">{{ order.created_at|date:"j E, H:i" }}</span>
+      </div>
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        {{ order.items.count }} позиций · Итого <b class="text-gray-900 dark:text-gray-100">{{ order.total|price }}</b>
+      </p>
+    </a>
+    {% endwith %}
+    {% endfor %}
+  </div>
+{% else %}
+  {% include 'components/empty_state.html' with icon='receipt' title='У вас пока нет заказов' text='Сделайте первый заказ — это займёт пару минут.' url=catalog_url btn='В каталог' %}
+{% endif %}
+{% endblock %}

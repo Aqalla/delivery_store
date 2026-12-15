@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -14,6 +15,7 @@ import api from '../services/api'
 const STATUS_META = {
   new: { label: 'Новый', color: 'primary', border: 'primary.main' },
   processing: { label: 'В обработке', color: 'warning', border: 'warning.main' },
+  shipped: { label: 'Отправлен', color: 'info', border: 'info.main' },
   delivered: { label: 'Доставлен', color: 'success', border: 'success.main' },
   cancelled: { label: 'Отменён', color: 'default', border: 'grey.400' },
 }
@@ -58,7 +60,7 @@ export default function OrdersPage() {
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               Сделайте первый заказ — это займёт пару минут.
             </Typography>
-            <Button component="a" href="/" variant="contained">В каталог</Button>
+            <Button component={Link} to="/catalog" variant="contained">В каталог</Button>
           </CardContent>
         </Card>
       )}
@@ -68,14 +70,21 @@ export default function OrdersPage() {
           <Card key={order.id} sx={{ mb: 2, borderLeft: 4, borderLeftColor: meta.border }}>
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Заказ #{order.id}</Typography>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ fontWeight: 600 }}
+                  component={Link}
+                  to={`/orders/${order.id}`}
+                >
+                  Заказ #{order.id}
+                </Typography>
                 <Chip label={order.status_display || meta.label} color={meta.color} size="small" />
               </Box>
               <Typography variant="body2" color="text.secondary">
                 {new Date(order.created_at).toLocaleString('ru-RU')}
               </Typography>
               <Typography variant="body2" sx={{ mt: 1 }}>
-                Адрес: {order.address}
+                Адрес: {order.city ? `${order.city}, ` : ''}{order.address}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Телефон: {order.phone}
@@ -95,13 +104,30 @@ export default function OrdersPage() {
                 </Box>
               ))}
               <Divider sx={{ my: 1.5 }} />
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography color="text.secondary">Товары</Typography>
+                <Typography>
+                  {(Number(order.total) - Number(order.delivery_cost)).toFixed(2)} ₽
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography color="text.secondary">Доставка</Typography>
+                <Typography>
+                  {Number(order.delivery_cost) === 0 ? 'Бесплатно' : `${Number(order.delivery_cost).toFixed(2)} ₽`}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1, flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant="h6">Итого: {Number(order.total).toFixed(2)} ₽</Typography>
-                {order.status === 'new' && (
-                  <Button size="small" color="error" variant="outlined" onClick={() => cancel(order.id)}>
-                    Отменить заказ
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  {order.status === 'new' && (
+                    <Button size="small" color="error" variant="outlined" onClick={() => cancel(order.id)}>
+                      Отменить заказ
+                    </Button>
+                  )}
+                  <Button size="small" component={Link} to={`/orders/${order.id}`} variant="text">
+                    Подробнее
                   </Button>
-                )}
+                </Box>
               </Box>
             </CardContent>
           </Card>

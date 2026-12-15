@@ -1,70 +1,21 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import Alert from '@mui/material/Alert'
-import LocalShippingIcon from '@mui/icons-material/LocalShipping'
-import AccessTimeIcon from '@mui/icons-material/AccessTime'
-import PaymentsIcon from '@mui/icons-material/Payments'
 import api from '../services/api'
 import ProductCard from '../components/ProductCard'
-
-function Banner() {
-  return (
-    <Card
-      sx={{
-        mb: 3,
-        background: 'linear-gradient(120deg, #14653B 0%, #1B7F4B 55%, #2E9E5B 100%)',
-        color: '#fff',
-        borderRadius: 3,
-      }}
-    >
-      <CardContent sx={{ p: { xs: 2.5, sm: 4 }, '&:last-child': { pb: { xs: 2.5, sm: 4 } } }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-          Доставка продуктов за 60 минут
-        </Typography>
-        <Typography variant="body1" sx={{ opacity: 0.9, mb: 3, maxWidth: 520 }}>
-          Свежие продукты и товары для дома с бесплатной доставкой от 1500 ₽.
-          Закажите онлайн — привезём быстро.
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {[
-            { icon: <LocalShippingIcon fontSize="small" />, text: 'Бесплатная доставка от 1500 ₽' },
-            { icon: <AccessTimeIcon fontSize="small" />, text: 'Доставка за 60 минут' },
-            { icon: <PaymentsIcon fontSize="small" />, text: 'Оплата при получении' },
-          ].map(({ icon, text }) => (
-            <Box
-              key={text}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.75,
-                bgcolor: 'rgba(255,255,255,0.15)',
-                borderRadius: 2,
-                px: 1.5,
-                py: 0.75,
-                fontSize: 14,
-              }}
-            >
-              {icon}
-              {text}
-            </Box>
-          ))}
-        </Box>
-      </CardContent>
-    </Card>
-  )
-}
 
 function ProductSkeleton() {
   return (
     <Card sx={{ height: '100%' }}>
-      <Skeleton variant="rectangular" height={180} />
+      <Skeleton variant="rectangular" height={160} />
       <CardContent>
         <Skeleton width="80%" />
         <Skeleton width="60%" />
@@ -75,18 +26,29 @@ function ProductSkeleton() {
 }
 
 export default function CatalogPage() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const q = searchParams.get('q') || ''
+  const categoryId = searchParams.get('category') || ''
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    api.get('/categories/')
+      .then((res) => setCategories(res.data.results || res.data))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
+    const params = {}
+    if (q) params.search = q
+    if (categoryId) params.category = categoryId
     const timer = setTimeout(() => {
-      api.get('/products/', { params: q ? { search: q } : {} })
+      api.get('/products/', { params })
         .then((res) => {
           if (!cancelled) setProducts(res.data.results || res.data)
         })
@@ -101,25 +63,55 @@ export default function CatalogPage() {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [q])
+  }, [q, categoryId])
+
+  const selectCategory = (id) => {
+    const next = new URLSearchParams(searchParams)
+    if (id) next.set('category', id)
+    else next.delete('category')
+    setSearchParams(next, { replace: true })
+  }
+
+  const resetFilters = () => setSearchParams({}, { replace: true })
+
+  const activeCategory = categories.find((c) => String(c.id) === categoryId)
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 3 }, maxWidth: 1400, mx: 'auto' }}>
-      {!q && <Banner />}
-      {q && (
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          Результаты поиска: «{q}»
-        </Typography>
+      {categories.length > 0 && (
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
+          <Chip
+            label="Все товары"
+            clickable
+            color={!categoryId ? 'primary' : 'default'}
+            variant={!categoryId ? 'filled' : 'outlined'}
+            onClick={() => selectCategory('')}
+          />
+          {categories.map((c) => (
+            <Chip
+              key={c.id}
+              label={c.name}
+              clickable
+              color={String(c.id) === categoryId ? 'primary' : 'default'}
+              variant={String(c.id) === categoryId ? 'filled' : 'outlined'}
+              onClick={() => selectCategory(c.id)}
+            />
+          ))}
+        </Box>
       )}
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
-        </Alert>
+      {(q || categoryId) && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, flexWrap: 'wrap' }}>
+          <Typography variant="h6">
+            {q ? `Результаты поиска: «${q}»` : `Категория: ${activeCategory?.name || ''}`}
+          </Typography>
+          <Button size="small" onClick={resetFilters}>Сбросить</Button>
+        </Box>
       )}
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading ? (
         <Grid container spacing={2}>
           {Array.from({ length: 8 }).map((_, i) => (
-            <Grid item xs={6} sm={4} md={3} key={i}>
+            <Grid key={i} size={{ xs: 6, sm: 4, md: 3 }}>
               <ProductSkeleton />
             </Grid>
           ))}
@@ -127,19 +119,17 @@ export default function CatalogPage() {
       ) : products.length === 0 && !error ? (
         <Card>
           <CardContent sx={{ textAlign: 'center', py: 6 }}>
-            <Typography variant="h6" gutterBottom>
-              {q ? 'Ничего не найдено' : 'Товаров пока нет'}
-            </Typography>
+            <Typography variant="h6" gutterBottom>Ничего не найдено</Typography>
             <Typography color="text.secondary" sx={{ mb: 2 }}>
-              {q ? 'Попробуйте изменить запрос.' : 'Загляните позже — мы скоро завезём новые товары.'}
+              Попробуйте изменить запрос или выбрать другую категорию.
             </Typography>
-            {q && <Button variant="contained" href="/">Смотреть все товары</Button>}
+            <Button component={Link} to="/catalog" variant="contained">Все товары</Button>
           </CardContent>
         </Card>
       ) : (
         <Grid container spacing={2}>
           {products.map((p) => (
-            <Grid item xs={6} sm={4} md={3} key={p.id}>
+            <Grid key={p.id} size={{ xs: 6, sm: 4, md: 3 }}>
               <ProductCard product={p} />
             </Grid>
           ))}

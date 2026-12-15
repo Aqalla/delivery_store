@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Delivery Store — доставка продуктов{% endblock %}
+{% block content %}
+<!-- Hero -->
+<section class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 p-6 text-white sm:p-10">
+  <div class="relative z-10 max-w-xl">
+    <h1 class="text-3xl font-extrabold leading-tight sm:text-4xl">Доставка продуктов за 60 минут</h1>
+    <p class="mt-3 text-primary-100">Свежие продукты и товары для дома. Бесплатная доставка от 1 500 ₽, иначе — всего 200 ₽.</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="{% url 'catalog' %}" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary-700 shadow transition hover:bg-primary-50">Смотреть каталог</a>
+      <a href="{% url 'cart_page' %}" class="rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Корзина</a>
+    </div>
+  </div>
+  <svg class="pointer-events-none absolute -bottom-8 -right-8 h-56 w-56 text-white/10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+    <path d="M4 10v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10"/><path d="M3 4h18l-1.5 6h-15L3 4Z"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/>
+  </svg>
+</section>
+
+<!-- Категории -->
+{% if categories %}
+<section class="mb-8">
+  <h2 class="mb-3 text-lg font-extrabold">Категории</h2>
+  <div class="flex gap-2 overflow-x-auto pb-1">
+    {% for cat in categories %}
+      <a href="{% url 'catalog' %}?category={{ cat.pk }}"
+         class="flex shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-primary-400 hover:text-primary-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:text-primary-300">
+        {% if cat.image %}
+          <img src="{{ cat.image.url }}" alt="" class="h-6 w-6 rounded-full object-cover">
+        {% else %}
+          <span class="h-2 w-2 rounded-full bg-primary-500"></span>
+        {% endif %}
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Популярные товары -->
+<section>
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="text-lg font-extrabold">Популярные товары</h2>
+    <a href="{% url 'catalog' %}" class="text-sm font-bold text-primary-600 hover:underline dark:text-primary-400">Весь каталог →</a>
+  </div>
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    {% for product in products %}
+      {% include 'components/product_card.html' %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

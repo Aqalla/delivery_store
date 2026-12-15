@@ -1,0 +1,36 @@
+{% load static tailwind_cli %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Delivery Store — доставка продуктов{% endblock %}</title>
+  <meta name="description" content="Интернет-магазин с доставкой продуктов за 60 минут.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  {% tailwind_css %}
+  <script>
+    // Тёмная тема до первой отрисовки, чтобы не было «вспышки»
+    if (localStorage.getItem('theme') === 'dark' ||
+        (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script defer src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+</head>
+<body
+  class="min-h-screen bg-canvas font-sans text-ink antialiased dark:bg-gray-950 dark:text-gray-100"
+  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+>
+  {% include 'components/header.html' %}
+
+  <main class="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'components/footer.html' %}
+  {% include 'components/toast.html' %}
+</body>
+</html>

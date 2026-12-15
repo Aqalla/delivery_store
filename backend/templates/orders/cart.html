@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Корзина — Delivery Store{% endblock %}
+{% block content %}
+<h1 class="mb-5 text-2xl font-extrabold">Корзина</h1>
+<div id="cart-content">
+  {% include 'orders/partials/cart_content.html' %}
+</div>
+{% endblock %}

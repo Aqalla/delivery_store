@@ -21,6 +21,14 @@ class OrderListCreateView(generics.ListCreateAPIView):
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
+class OrderDetailView(generics.RetrieveAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)
+
+
 class OrderCancelView(APIView):
     permission_classes = [IsAuthenticated]
 

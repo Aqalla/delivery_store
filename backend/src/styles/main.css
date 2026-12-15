@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* Тёмная тема по классу .dark на <html> (переключатель в шапке) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Основной зелёный (как в шапке и hero) */
+  --color-primary-50: #eef7f1;
+  --color-primary-100: #d7ecdf;
+  --color-primary-200: #b0d9c0;
+  --color-primary-300: #7cc29c;
+  --color-primary-400: #4caf7d;
+  --color-primary-500: #2e9e5b;
+  --color-primary-600: #1b7f4b;
+  --color-primary-700: #14653b;
+  --color-primary-800: #115031;
+  --color-primary-900: #0d3f27;
+  --color-primary-950: #062316;
+
+  /* Акцент (янтарный) */
+  --color-accent-400: #f2b45c;
+  --color-accent-500: #f2a93b;
+  --color-accent-600: #d98f22;
+
+  /* Семантические цвета */
+  --color-success-500: #2e9e5b;
+  --color-success-600: #258548;
+  --color-warning-500: #e8a13d;
+  --color-warning-600: #c9821f;
+  --color-danger-500: #d64545;
+  --color-danger-600: #b93535;
+  --color-info-500: #3e8ede;
+  --color-info-600: #2f7bc4;
+
+  /* Нейтральный фон как в теме */
+  --color-canvas: #f6f8f7;
+  --color-ink: #17211b;
+
+  --font-sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* Базовые стили */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Скрыть элементы до инициализации Alpine.js */
+[x-cloak] {
+  display: none !important;
+}
+
+/* Индикаторы загрузки HTMX: видны только во время запроса */
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}
+
+/* Тонкий скроллбар не нужен — оставляем системный */

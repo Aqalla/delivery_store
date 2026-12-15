@@ -39,7 +39,8 @@ export default function RegisterPage() {
     }
     setSubmitting(true)
     try {
-      const { password2, ...payload } = form
+      const payload = { ...form }
+      delete payload.password2
       await register(payload)
       navigate('/')
     } catch (err) {

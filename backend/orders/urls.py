@@ -1,8 +1,9 @@
 from django.urls import path
 
-from .views import OrderCancelView, OrderListCreateView
+from .views import OrderCancelView, OrderDetailView, OrderListCreateView
 
 urlpatterns = [
     path('', OrderListCreateView.as_view(), name='order-list'),
+    path('<int:pk>/', OrderDetailView.as_view(), name='order-detail'),
     path('<int:pk>/cancel/', OrderCancelView.as_view(), name='order-cancel'),
 ]

@@ -5,6 +5,7 @@ const FIELD_MESSAGES = {
     'A user with that username already exists.': 'Это имя пользователя уже занято',
     'This field may not be blank.': 'Обязательное поле',
     'Ensure this field has no more than 150 characters.': 'Слишком длинное имя (максимум 150 символов)',
+    'user with this username already exists': 'Это имя пользователя уже занято',
   },
   email: {
     invalid: 'Некорректный email',
@@ -13,10 +14,12 @@ const FIELD_MESSAGES = {
   password: {
     required: 'Введите пароль',
     'This field is required.': 'Введите пароль',
+    'Ensure this field has at least 8 characters.': 'Пароль должен быть не короче 8 символов',
     'Ensure this field has at least 6 characters.': 'Пароль должен быть не короче 6 символов',
     'This password is too common.': 'Пароль слишком простой, придумайте другой',
-    'This password is too short.': 'Пароль должен быть не короче 6 символов',
+    'This password is too short.': 'Пароль слишком короткий (минимум 8 символов)',
     'The password is too similar to the username.': 'Пароль слишком похож на имя пользователя',
+    'This password is entirely numeric.': 'Пароль не должен состоять только из цифр',
   },
   password2: {
     'Пароли не совпадают': 'Пароли не совпадают',
@@ -24,9 +27,12 @@ const FIELD_MESSAGES = {
   },
   phone: {},
   address: {},
+  full_name: {},
+  city: {},
+  postal_code: {},
+  items: {},
+  non_field_errors: {},
 }
-
-const GENERIC = 'Проверьте введённые данные'
 
 function translateMessage(field, msg) {
   const fieldMap = FIELD_MESSAGES[field] || {}
@@ -36,6 +42,9 @@ function translateMessage(field, msg) {
   if (lower.includes('required') || lower.includes('blank')) return 'Обязательное поле'
   if (lower.includes('valid email')) return 'Введите корректный email'
   if (lower.includes('at least')) return 'Значение слишком короткое'
+  if (lower.includes('too short')) return 'Пароль слишком короткий (минимум 8 символов)'
+  if (lower.includes('too common')) return 'Пароль слишком простой, придумайте другой'
+  if (lower.includes('entirely numeric')) return 'Пароль не должен состоять только из цифр'
   return msg
 }
 

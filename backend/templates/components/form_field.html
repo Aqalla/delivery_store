@@ -1,0 +1,18 @@
+{% load widget_tweaks %}
+{# Поле формы: label + input + ошибки. Использование: {% include 'components/form_field.html' with field=form.name %} #}
+<div>
+  <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-gray-300">
+    {{ field.label }}{% if field.field.required %}<span class="text-danger-500"> *</span>{% endif %}
+  </label>
+  {% if field.field.widget.input_type == 'checkbox' %}
+    {{ field }}
+  {% else %}
+    {{ field|add_class:"w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"|attr:"aria-invalid:false" }}
+  {% endif %}
+  {% if field.help_text %}
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ field.help_text }}</p>
+  {% endif %}
+  {% for error in field.errors %}
+    <p class="mt-1 text-sm text-danger-600 dark:text-danger-400">{{ error }}</p>
+  {% endfor %}
+</div>

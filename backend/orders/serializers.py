@@ -21,13 +21,21 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ['id', 'phone', 'address', 'comment', 'status', 'status_display', 'total', 'items', 'created_at']
-        read_only_fields = ['id', 'status', 'total', 'items', 'created_at']
+        fields = [
+            'id', 'full_name', 'email', 'phone', 'city', 'postal_code',
+            'address', 'comment', 'status', 'status_display',
+            'delivery_cost', 'total', 'items', 'created_at',
+        ]
+        read_only_fields = fields
 
 
 class OrderCreateSerializer(serializers.Serializer):
     items = serializers.ListField(child=serializers.DictField(), allow_empty=False)
+    full_name = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
+    email = serializers.EmailField(required=False, allow_blank=True, default='')
     phone = serializers.CharField(max_length=32)
+    city = serializers.CharField(max_length=128, required=False, allow_blank=True, default='')
+    postal_code = serializers.CharField(max_length=16, required=False, allow_blank=True, default='')
     address = serializers.CharField(max_length=512)
     comment = serializers.CharField(required=False, allow_blank=True, default='')
 
@@ -48,20 +56,24 @@ class OrderCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         order = Order.objects.create(
             user=self.context['request'].user,
+            full_name=validated_data.get('full_name', ''),
+            email=validated_data.get('email', ''),
             phone=validated_data['phone'],
+            city=validated_data.get('city', ''),
+            postal_code=validated_data.get('postal_code', ''),
             address=validated_data['address'],
             comment=validated_data.get('comment', ''),
         )
-        total = 0
+        goods_total = 0
         for item in validated_data['items']:
-            line_total = item['product'].price * item['quantity']
             OrderItem.objects.create(
                 order=order,
                 product=item['product'],
                 quantity=item['quantity'],
                 price=item['product'].price,
             )
-            total += line_total
-        order.total = total
-        order.save(update_fields=['total'])
+            goods_total += item['product'].price * item['quantity']
+        order.delivery_cost = Order.compute_delivery(goods_total)
+        order.total = goods_total + order.delivery_cost
+        order.save(update_fields=['delivery_cost', 'total'])
         return order

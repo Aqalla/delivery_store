@@ -1,0 +1,21 @@
+{# Пагинация в стиле сайта. Ожидает page_obj и query (строка GET-параметров). #}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-8 flex items-center justify-center gap-1" aria-label="Страницы">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}&{{ query }}"
+       class="rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">← Назад</a>
+  {% endif %}
+  {% for num in page_obj.paginator.page_range %}
+    {% if num == page_obj.number %}
+      <span class="rounded-xl bg-primary-600 px-3.5 py-2 text-sm font-bold text-white">{{ num }}</span>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+      <a href="?page={{ num }}&{{ query }}"
+         class="rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&{{ query }}"
+       class="rounded-xl border border-gray-300 px-3.5 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">Вперёд →</a>
+  {% endif %}
+</nav>
+{% endif %}

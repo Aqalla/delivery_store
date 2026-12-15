@@ -1,0 +1,8 @@
+{% load shop_tags %}
+{# Ответ на HTMX add/update: новая кнопка-счётчик + OOB-бейдж корзины + тосты #}
+{% include 'components/add_to_cart.html' with product=product qty=qty %}
+<span id="cart-count-badge" hx-swap-oob="true"
+      class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-500 px-1 text-[11px] font-bold text-white {% if not cart_count %}hidden{% endif %}">
+  {{ cart_count|default:0 }}
+</span>
+{% include 'components/toast.html' %}

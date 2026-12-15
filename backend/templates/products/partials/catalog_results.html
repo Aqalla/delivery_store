@@ -1,0 +1,43 @@
+{% load shop_tags %}
+<!-- Чипсы категорий -->
+<div class="mb-5 flex flex-wrap gap-2">
+  <a href="{% url 'catalog' %}"
+     class="rounded-full px-4 py-1.5 text-sm font-semibold transition {% if not category_id and not q %}bg-primary-600 text-white shadow-sm{% else %}border border-gray-300 bg-white text-gray-600 hover:border-primary-400 hover:text-primary-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300{% endif %}">Все товары</a>
+  {% for cat in categories %}
+    <a href="{% url 'catalog' %}?category={{ cat.pk }}"
+       class="rounded-full px-4 py-1.5 text-sm font-semibold transition {% if category_id == cat.pk|stringformat:'i' %}bg-primary-600 text-white shadow-sm{% else %}border border-gray-300 bg-white text-gray-600 hover:border-primary-400 hover:text-primary-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300{% endif %}">{{ cat.name }}</a>
+  {% endfor %}
+</div>
+
+<!-- Заголовок + сортировка -->
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-xl font-extrabold">
+    {% if q %}Поиск: «{{ q }}»{% elif active_category %}{{ active_category.name }}{% else %}Каталог{% endif %}
+  </h1>
+  <form method="get" class="flex items-center gap-2">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% if category_id %}<input type="hidden" name="category" value="{{ category_id }}">{% endif %}
+    <label for="sort" class="text-sm text-gray-500 dark:text-gray-400">Сортировка:</label>
+    <select id="sort" name="sort" onchange="this.form.submit()"
+            class="rounded-xl border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold outline-none focus:border-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
+      {% for key, label in sorts.items %}
+        <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<!-- Сетка товаров -->
+<div>
+  {% if page_obj %}
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {% for product in page_obj %}
+        {% include 'components/product_card.html' %}
+      {% endfor %}
+    </div>
+
+    {% include 'components/pagination.html' with query=qs_string %}
+  {% else %}
+    {% include 'components/empty_state.html' with icon='search' title='Ничего не найдено' text='Попробуйте изменить запрос или выбрать другую категорию.' url=catalog_url btn='Все товары' %}
+  {% endif %}
+</div>

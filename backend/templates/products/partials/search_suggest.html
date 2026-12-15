@@ -1,0 +1,32 @@
+{% load shop_tags %}
+{# HTMX-подсказки поиска. Показывается/скрывается из header.html через JS. #}
+<div id="search-suggest" class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
+  {% if products %}
+    <ul class="max-h-96 divide-y divide-gray-100 overflow-y-auto dark:divide-gray-800">
+      {% for p in products %}
+        <li>
+          <a href="{% url 'product_detail' p.pk %}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800">
+            {% if p.image %}
+              <img src="{{ p.image.url }}" alt="" class="h-10 w-10 rounded-lg object-cover">
+            {% else %}
+              <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 text-primary-400 dark:bg-primary-950">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10"/><path d="M3 4h18l-1.5 6h-15L3 4Z"/></svg>
+              </span>
+            {% endif %}
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-semibold">{{ p.name }}</span>
+              <span class="block text-xs text-gray-500 dark:text-gray-400">{{ p.price|price }}</span>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <a href="{% url 'catalog' %}?q={{ q|urlencode }}" class="block border-t border-gray-100 px-4 py-2.5 text-center text-sm font-bold text-primary-600 hover:bg-gray-50 dark:border-gray-800 dark:text-primary-400 dark:hover:bg-gray-800">
+      Все результаты по запросу «{{ q }}»
+    </a>
+  {% elif q %}
+    <p class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">Ничего не найдено по запросу «{{ q }}»</p>
+  {% else %}
+    <p class="px-4 py-3 text-sm text-gray-400">Начните вводить название товара</p>
+  {% endif %}
+</div>

@@ -7,6 +7,7 @@ import IconButton from '@mui/material/IconButton'
 import Badge from '@mui/material/Badge'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -17,6 +18,7 @@ import LocalShippingIcon from '@mui/icons-material/LocalShipping'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useCart } from '../contexts/CartContext'
+import { imageUrl } from '../services/api'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
@@ -27,7 +29,7 @@ export default function Navbar() {
   const [anchorEl, setAnchorEl] = useState(null)
   const [search, setSearch] = useState(searchParams.get('q') || '')
 
-  const onCatalog = location.pathname === '/'
+  const onCatalog = location.pathname === '/catalog'
 
   useEffect(() => {
     setSearch(searchParams.get('q') || '')
@@ -37,9 +39,12 @@ export default function Navbar() {
     e.preventDefault()
     const q = search.trim()
     if (onCatalog) {
-      setSearchParams(q ? { q } : {}, { replace: true })
+      const next = new URLSearchParams(searchParams)
+      if (q) next.set('q', q)
+      else next.delete('q')
+      setSearchParams(next, { replace: true })
     } else {
-      navigate(q ? `/?q=${encodeURIComponent(q)}` : '/')
+      navigate(q ? `/catalog?q=${encodeURIComponent(q)}` : '/catalog')
     }
   }
 
@@ -57,13 +62,15 @@ export default function Navbar() {
         placeholder="Поиск товаров..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon fontSize="small" />
-            </InputAdornment>
-          ),
-          sx: { bgcolor: 'rgba(255,255,255,0.95)', borderRadius: 2 },
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" />
+              </InputAdornment>
+            ),
+            sx: { bgcolor: 'rgba(255,255,255,0.95)', borderRadius: 2 },
+          },
         }}
       />
     </Box>
@@ -92,6 +99,9 @@ export default function Navbar() {
         <Box sx={{ display: { xs: 'none', sm: 'block' }, flexGrow: 1 }}>
           {searchField}
         </Box>
+        <Button color="inherit" component={Link} to="/catalog" size="small" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+          Каталог
+        </Button>
         <IconButton color="inherit" component={Link} to="/cart" aria-label="Корзина">
           <Badge badgeContent={count} color="error">
             <ShoppingCartIcon />
@@ -100,7 +110,11 @@ export default function Navbar() {
         {user ? (
           <>
             <IconButton color="inherit" onClick={(e) => setAnchorEl(e.currentTarget)} aria-label="Меню пользователя">
-              <AccountCircleIcon />
+              {user.avatar ? (
+                <Avatar src={imageUrl(user.avatar)} sx={{ width: 32, height: 32 }} />
+              ) : (
+                <AccountCircleIcon />
+              )}
             </IconButton>
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
               <MenuItem disabled>{user.username}</MenuItem>
